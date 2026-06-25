@@ -12,10 +12,17 @@ const CONTACTS = [
   },
   {
     name: "Abhinav Rishi Saka",
-    role: "Founding Director",
+    role: "Founder & CEO",
     email: "abhinavrishisaka@gmail.com",
     phone: "+91 9618587055",
     label: "AR",
+  },
+  {
+    name: "Shlok Karn",
+    role: "Founder & CTO",
+    email: "karnshlok3@gmail.com",
+    phone: "+91 70132 66120",
+    label: "SK",
   },
 ];
 
@@ -51,25 +58,33 @@ export function Contact() {
         >
           <div
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.6rem",
-              fontWeight: 400,
+              fontSize: "0.8rem",
+              fontWeight: 500,
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#A8822C",
-              marginBottom: "1rem",
+              marginBottom: "1.5rem",
             }}
           >
+            <span style={{ opacity: 0.7, marginRight: "0.5rem" }}>✤</span>
             Contact Us · Section VII
+            <span style={{ opacity: 0.7, marginLeft: "0.5rem" }}>✤</span>
           </div>
           <h2
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(2rem, 3.5vw, 3rem)",
+              fontSize: "clamp(2.6rem, 4.5vw, 4rem)",
               fontWeight: 600,
               lineHeight: 1.15,
               color: "#131929",
-              marginBottom: "1rem",
+              marginBottom: "2rem",
+              textAlign: "center",
+              margin: "0 auto 2rem",
+              maxWidth: "800px",
             }}
           >
             Direct lines to the founders.
@@ -77,11 +92,11 @@ export function Contact() {
           <p
             style={{
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "1rem",
+              fontSize: "1.1rem",
               fontWeight: 300,
               lineHeight: 1.7,
               color: "#6A6355",
-              maxWidth: "480px",
+              maxWidth: "680px",
               margin: "0 auto",
             }}
           >
@@ -92,9 +107,9 @@ export function Contact() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
+            gridTemplateColumns: "repeat(3, 1fr)",
             gap: "2rem",
-            maxWidth: "960px",
+            maxWidth: "1200px",
             margin: "0 auto",
           }}
           className="contact-grid"
@@ -226,7 +241,12 @@ export function Contact() {
       </div>
 
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 960px) {
+          .contact-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+        }
+        @media (max-width: 640px) {
           .contact-grid {
             grid-template-columns: 1fr !important;
             gap: 1.5rem !important;

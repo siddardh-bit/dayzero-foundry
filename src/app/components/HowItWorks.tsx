@@ -60,25 +60,33 @@ export function HowItWorks() {
         >
           <div
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.6rem",
-              fontWeight: 400,
+              fontSize: "0.8rem",
+              fontWeight: 500,
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#A8822C",
-              marginBottom: "1rem",
+              marginBottom: "1.5rem",
             }}
           >
+            <span style={{ opacity: 0.7, marginRight: "0.5rem" }}>✤</span>
             How It Works · Section V
+            <span style={{ opacity: 0.7, marginLeft: "0.5rem" }}>✤</span>
           </div>
           <h2
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(2rem, 3.5vw, 3rem)",
+              fontSize: "clamp(2.6rem, 4.5vw, 4rem)",
               fontWeight: 600,
               lineHeight: 1.15,
               color: "#131929",
-              marginBottom: "1rem",
+              marginBottom: "2rem",
+              textAlign: "center",
+              margin: "0 auto 2rem",
+              maxWidth: "800px",
             }}
           >
             Three endorsements from idea to product.
@@ -86,11 +94,11 @@ export function HowItWorks() {
           <p
             style={{
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "1rem",
+              fontSize: "1.1rem",
               fontWeight: 300,
               lineHeight: 1.7,
               color: "#6A6355",
-              maxWidth: "440px",
+              maxWidth: "680px",
               margin: "0 auto",
             }}
           >

@@ -1,4 +1,4 @@
-import { useMemo, useId } from "react";
+import React, { useMemo, useId } from "react";
 
 function generateGuillochePaths(tileW: number, tileH: number, spacing: number): string[] {
   const paths: string[] = [];
@@ -26,7 +26,7 @@ interface Props {
   className?: string;
 }
 
-export function GuillocheBackground({ color = "#131929", opacity = 0.055, className = "" }: Props) {
+export const GuillocheBackground = React.memo(function GuillocheBackground({ color = "#131929", opacity = 0.055, className = "" }: Props) {
   const uid = useId().replace(/:/g, "");
   const patternId = `guilloche-${uid}`;
 
@@ -60,4 +60,4 @@ export function GuillocheBackground({ color = "#131929", opacity = 0.055, classN
       <rect width="100%" height="100%" fill={`url(#${patternId})`} />
     </svg>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -59,6 +59,7 @@ interface FormState {
   affiliation: string;
   email: string;
   category: string;
+  file: File | null;
 }
 
 interface TheDraftProps {
@@ -76,6 +77,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
     affiliation: "",
     email: "",
     category: "",
+    file: null,
   });
   const [errors, setErrors] = useState<Partial<FormState>>({});
   const [showSeal, setShowSeal] = useState(false);
@@ -117,8 +119,12 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
     r.toLowerCase().includes(roleSearch.toLowerCase())
   );
 
-  const update = (field: keyof FormState, value: string | number) =>
+  const update = (field: keyof FormState, value: string | number | File | null) =>
     setForm((p) => ({ ...p, [field]: value }));
+
+  const handleTurnstileError = useCallback(() => {
+    toast.error("Security check failed. Please refresh and try again.");
+  }, []);
 
   const validate = () => {
     const e: Partial<FormState> = {};
@@ -153,20 +159,21 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
     setIsSubmitting(true);
 
     try {
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("email", form.email);
+      formData.append("role", form.role);
+      formData.append("affiliation", form.affiliation);
+      formData.append("category", form.category);
+      formData.append("idea", `Idea Name: ${form.ideaName}\n\nAmbition Scale: ${AMBITION_LABELS[form.ambition]}\n\nDescription:\n${form.memo}`);
+      formData.append("turnstileToken", turnstileToken);
+      if (form.file) {
+        formData.append("file", form.file);
+      }
+
       const response = await fetch(intakeUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          role: form.role,
-          affiliation: form.affiliation,
-          category: form.category,
-          idea: `Idea Name: ${form.ideaName}\n\nAmbition Scale: ${AMBITION_LABELS[form.ambition]}\n\nDescription:\n${form.memo}`,
-          turnstileToken,
-        }),
+        body: formData,
       });
 
       if (!response.ok) {
@@ -194,6 +201,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
         affiliation: "",
         email: "",
         category: "",
+        file: null,
       });
       setNdaAccepted(false);
     } catch (err: any) {
@@ -215,22 +223,22 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
     borderBottom: `1px solid ${hasError ? "#8B1A1A" : "rgba(19,25,41,0.25)"}`,
     outline: "none",
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: "0.9rem",
+    fontSize: "1.1rem",
     fontWeight: 300,
     color: "#131929",
-    padding: "0.3rem 0",
+    padding: "0.4rem 0",
     transition: "border-color 0.2s",
   });
 
   const labelStyle: React.CSSProperties = {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: "0.55rem",
-    fontWeight: 400,
-    letterSpacing: "0.22em",
+    fontSize: "0.7rem",
+    fontWeight: 500,
+    letterSpacing: "0.18em",
     textTransform: "uppercase",
     color: "#6A6355",
     display: "block",
-    marginBottom: "0.25rem",
+    marginBottom: "0.3rem",
   };
 
   return (
@@ -266,39 +274,49 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
         >
           <div
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.6rem",
-              fontWeight: 400,
+              fontSize: "0.8rem",
+              fontWeight: 500,
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#A8822C",
-              marginBottom: "1rem",
+              marginBottom: "1.5rem",
             }}
             className="draft-title"
           >
+            <span style={{ opacity: 0.7, marginRight: "0.5rem" }}>✤</span>
             The Draft · Section I
+            <span style={{ opacity: 0.7, marginLeft: "0.5rem" }}>✤</span>
           </div>
           <h2
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(2rem, 3.5vw, 3rem)",
+              fontSize: "clamp(2.6rem, 4.5vw, 4rem)",
               fontWeight: 600,
               lineHeight: 1.15,
               color: "#131929",
-              marginBottom: "1rem",
+              marginBottom: "2rem",
+              textAlign: "center",
+              margin: "0 auto 2rem",
+              maxWidth: "800px",
+              position: "relative"
             }}
             className="draft-copy"
           >
-            Every idea begins as a signed document.
+            Every idea begins <br />
+            <span style={{ fontStyle: "italic", color: "#A8822C" }}>as a signed document.</span>
           </h2>
           <p
             style={{
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "1rem",
+              fontSize: "1.1rem",
               fontWeight: 300,
               lineHeight: 1.7,
               color: "#6A6355",
-              maxWidth: "520px",
+              maxWidth: "680px",
               margin: "0 auto",
             }}
           >
@@ -325,7 +343,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
           <div
             style={{
               background: "#EDE8DC",
-              border: "1px solid rgba(168,130,44,0.45)",
+              border: "4px double #A8822C",
               position: "relative",
               overflow: "hidden",
               boxShadow: "0 8px 40px rgba(19,25,41,0.1), 0 2px 8px rgba(19,25,41,0.08)",
@@ -356,19 +374,38 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                 <div>
                   <div
                     style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: "1.1rem",
-                      fontWeight: 600,
+                      display: "inline-flex",
+                      alignItems: "baseline",
+                      gap: "0.2rem",
                       color: "#131929",
                     }}
                   >
-                    DayZero<span style={{ color: "#A8822C" }}>Foundry</span>
+                    <span
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        fontSize: "1.9rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      DayZero
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        fontSize: "1.25rem",
+                        fontWeight: 600,
+                        fontStyle: "italic",
+                        color: "#A8822C",
+                      }}
+                    >
+                      Foundry
+                    </span>
                   </div>
                   <div
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.52rem",
-                      fontWeight: 400,
+                      fontSize: "0.7rem",
+                      fontWeight: 500,
                       letterSpacing: "0.22em",
                       textTransform: "uppercase",
                       color: "#6A6355",
@@ -376,25 +413,12 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   >
                     Confidential Idea Registry
                   </div>
-                  <div
-                    style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.45rem",
-                      fontWeight: 300,
-                      letterSpacing: "0.18em",
-                      textTransform: "uppercase",
-                      color: "#A8822C",
-                      marginTop: "0.15rem",
-                    }}
-                  >
-                    Built by Team Veixon
-                  </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.52rem",
+                      fontSize: "0.7rem",
                       letterSpacing: "0.18em",
                       textTransform: "uppercase",
                       color: "#6A6355",
@@ -405,7 +429,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   <div
                     style={{
                       fontFamily: "'Playfair Display', serif",
-                      fontSize: "0.95rem",
+                      fontSize: "1.6rem",
                       fontWeight: 600,
                       color: "#131929",
                     }}
@@ -415,7 +439,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   <div
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.55rem",
+                      fontSize: "0.8rem",
                       color: "#6A6355",
                       marginTop: "0.2rem",
                     }}
@@ -468,7 +492,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                       border: "none",
                       outline: "none",
                       fontFamily: "'Playfair Display', serif",
-                      fontSize: "1.3rem",
+                      fontSize: "1.6rem",
                       fontWeight: 600,
                       fontStyle: "italic",
                       color: "#131929",
@@ -477,7 +501,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   <span
                     style={{
                       fontFamily: "'Playfair Display', serif",
-                      fontSize: "0.85rem",
+                      fontSize: "1rem",
                       fontWeight: 600,
                       color: "#131929",
                       border: "1px solid rgba(19,25,41,0.25)",
@@ -528,7 +552,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   <span
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.65rem",
+                      fontSize: "0.8rem",
                       color: "#6A6355",
                       whiteSpace: "nowrap",
                     }}
@@ -571,7 +595,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                   <span
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.65rem",
+                      fontSize: "0.8rem",
                       color: "#6A6355",
                       whiteSpace: "nowrap",
                     }}
@@ -616,10 +640,10 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                     ...inputStyle(!!errors.memo),
                     resize: "none",
                     fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.88rem",
+                    fontSize: "1.05rem",
                     fontWeight: 300,
                     lineHeight: 1.7,
-                    paddingTop: "0.2rem",
+                    paddingTop: "0.4rem",
                   }}
                   className="memo-textarea"
                 />
@@ -635,6 +659,85 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                     {errors.memo}
                   </div>
                 )}
+              </motion.div>
+
+              {/* File Attachment */}
+              <motion.div
+                initial={prefersReduced ? {} : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, ease: "easeOut", delay: 0.40 }}
+                style={{
+                  padding: "1rem 1.75rem",
+                  borderBottom: "1px solid rgba(19,25,41,0.08)",
+                }}
+              >
+                <label style={labelStyle}>Attachment — Supporting context (Optional)</label>
+                <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginTop: "0.5rem" }}>
+                  <label
+                    style={{
+                      cursor: "pointer",
+                      fontFamily: "'DM Sans', sans-serif",
+                      fontSize: "0.95rem",
+                      fontWeight: 500,
+                      color: "#A8822C",
+                      border: "1px solid rgba(168,130,44,0.4)",
+                      padding: "0.4rem 1rem",
+                      transition: "background 0.2s, color 0.2s",
+                      display: "inline-block"
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = "rgba(168,130,44,0.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "transparent";
+                    }}
+                  >
+                    Select File
+                    <input
+                      type="file"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) {
+                          if (e.target.files[0].size > 10 * 1024 * 1024) {
+                            toast.error("File size must be less than 10MB");
+                            e.target.value = "";
+                            return;
+                          }
+                          update("file", e.target.files[0]);
+                        }
+                      }}
+                    />
+                  </label>
+                  <span style={{
+                    fontFamily: "'DM Sans', sans-serif",
+                    fontSize: "0.95rem",
+                    color: form.file ? "#131929" : "#6A6355",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    maxWidth: "200px"
+                  }}>
+                    {form.file ? form.file.name : "No file selected"}
+                  </span>
+                  {form.file && (
+                    <button
+                      type="button"
+                      onClick={() => update("file", null)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "#8B1A1A",
+                        cursor: "pointer",
+                        fontSize: "0.8rem",
+                        fontFamily: "'DM Sans', sans-serif",
+                        padding: "0"
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </motion.div>
 
               {/* Signature panel */}
@@ -670,7 +773,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                           cursor: "pointer",
                           transition: "border-color 0.2s",
                           fontFamily: "'DM Sans', sans-serif",
-                          fontSize: "0.82rem",
+                          fontSize: "1rem",
                           fontWeight: 300,
                           color: form.role ? "#131929" : "#9A9388",
                         }}
@@ -723,10 +826,10 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                                   border: "none",
                                   outline: "none",
                                   fontFamily: "'DM Sans', sans-serif",
-                                  fontSize: "0.78rem",
+                                  fontSize: "0.95rem",
                                   fontWeight: 300,
                                   color: "#131929",
-                                  padding: "0.2rem 0",
+                                  padding: "0.3rem 0",
                                 }}
                               />
                             </div>
@@ -753,10 +856,10 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                                       setRoleSearch("");
                                     }}
                                     style={{
-                                      padding: "0.4rem 0.6rem",
+                                      padding: "0.5rem 0.6rem",
                                       cursor: "pointer",
                                       fontFamily: "'DM Sans', sans-serif",
-                                      fontSize: "0.78rem",
+                                      fontSize: "0.95rem",
                                       fontWeight: form.role === r ? 500 : 300,
                                       color: form.role === r ? "#131929" : "#6A6355",
                                       background: form.role === r ? "rgba(168,130,44,0.1)" : "transparent",
@@ -982,8 +1085,8 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                 >
                   <Turnstile 
                     siteKey="1x00000000000000000000AA" 
-                    onSuccess={(token) => setTurnstileToken(token)}
-                    onError={() => toast.error("Security check failed. Please refresh and try again.")}
+                    onSuccess={setTurnstileToken}
+                    onError={handleTurnstileError}
                   />
                 </div>
 
@@ -1036,11 +1139,11 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                     disabled={isSubmitting}
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.68rem",
+                      fontSize: "0.76rem",
                       fontWeight: 500,
                       letterSpacing: "0.22em",
                       textTransform: "uppercase",
-                      padding: "0.9rem 1.75rem",
+                      padding: "1rem 2rem",
                       background: "#131929",
                       color: "#F4EFE4",
                       border: "1px solid #131929",
@@ -1048,7 +1151,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
                       transition: "background 0.2s, transform 0.08s",
                       display: "flex",
                       alignItems: "center",
-                      gap: "0.6rem",
+                      gap: "0.8rem",
                       opacity: isSubmitting ? 0.7 : 1,
                     }}
                     onMouseEnter={(e) =>
@@ -1331,14 +1434,14 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
           }
           .draft-title,
           .draft-copy {
-            max-width: min(300px, calc(100vw - 1.25rem)) !important;
+            max-width: min(600px, calc(100vw - 2rem)) !important;
           }
           .cheque-shell {
-            max-width: min(320px, calc(100vw - 1.25rem)) !important;
+            max-width: min(680px, calc(100vw - 2rem)) !important;
             width: 100% !important;
           }
           .cheque-card {
-            max-width: min(320px, calc(100vw - 1.25rem)) !important;
+            max-width: min(680px, calc(100vw - 2rem)) !important;
             width: 100% !important;
           }
         }
@@ -1348,7 +1451,7 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
             margin-bottom: 2.25rem !important;
           }
           .draft-title {
-            font-size: clamp(1.8rem, 8vw, 2.3rem) !important;
+            font-size: 0.75rem !important;
             max-width: min(300px, calc(100vw - 2rem)) !important;
           }
           .draft-copy {
@@ -1466,16 +1569,16 @@ export function TheDraft({ sectionRef }: TheDraftProps) {
 
 function SealIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
       <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1" />
       <circle cx="7" cy="7" r="3.5" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 1" />
     </svg>
   );
 }
 
-function FullWaxSeal() {
+const FullWaxSeal = React.memo(function FullWaxSeal() {
   return (
-    <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="180" height="180" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="70" cy="70" r="62" fill="#1A4A3C" />
       <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(244,239,228,0.3)" strokeWidth="1" />
       <circle cx="70" cy="70" r="50" fill="none" stroke="rgba(244,239,228,0.15)" strokeWidth="0.5" strokeDasharray="3 3" />
@@ -1494,4 +1597,4 @@ function FullWaxSeal() {
       </text>
     </svg>
   );
-}
+});

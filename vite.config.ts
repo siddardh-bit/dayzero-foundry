@@ -40,6 +40,24 @@ export default defineConfig({
     },
   },
 
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // React core — cached separately, rarely changes
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          // Animation library
+          'vendor-motion': ['motion'],
+          // Firebase — only loaded when admin route is visited
+          'vendor-firebase': ['firebase/app', 'firebase/firestore'],
+          // UI & toast
+          'vendor-ui': ['sonner', 'lucide-react'],
+        },
+      },
+    },
+  },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
+

@@ -45,8 +45,9 @@ export function Pillars() {
 
   return (
     <section
+      id="pillars"
       style={{
-        background: "#1E2535",
+        background: "#131929",
         padding: "7rem 2rem",
         position: "relative",
         overflow: "hidden",
@@ -80,28 +81,37 @@ export function Pillars() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          style={{ textAlign: "center", marginBottom: "4rem" }}
+          style={{ textAlign: "center", marginBottom: "4.5rem" }}
         >
           <div
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.6rem",
-              fontWeight: 400,
+              fontSize: "0.8rem",
+              fontWeight: 500,
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#A8822C",
-              marginBottom: "1rem",
+              marginBottom: "1.5rem",
             }}
           >
+            <span style={{ opacity: 0.7, marginRight: "0.5rem" }}>✤</span>
             Five Denominations · Section IV
+            <span style={{ opacity: 0.7, marginLeft: "0.5rem" }}>✤</span>
           </div>
           <h2
             style={{
               fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(2rem, 3vw, 2.75rem)",
+              fontSize: "clamp(2.6rem, 4.5vw, 4rem)",
               fontWeight: 600,
               lineHeight: 1.15,
               color: "#F4EFE4",
+              marginBottom: "2rem",
+              textAlign: "center",
+              margin: "0 auto 2rem",
+              maxWidth: "800px",
             }}
           >
             What every engagement is worth.
@@ -113,8 +123,8 @@ export function Pillars() {
             display: "grid",
             gridTemplateColumns: "repeat(5, 1fr)",
             gap: "1px",
-            background: "rgba(168,130,44,0.2)",
-            border: "1px solid rgba(168,130,44,0.2)",
+            background: "rgba(168, 130, 44, 0.35)",
+            border: "1px solid rgba(168, 130, 44, 0.35)",
           }}
           className="pillars-grid"
         >
@@ -125,9 +135,9 @@ export function Pillars() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.55, ease: "easeOut", delay: i * 0.08 }}
-              whileHover={prefersReduced ? {} : { scale: 1.025, backgroundColor: "#1a2238", y: -4, zIndex: 10 }}
+              whileHover={prefersReduced ? {} : { scale: 1.025, backgroundColor: "rgba(26, 34, 56, 0.85)", y: -4, zIndex: 10 }}
               style={{
-                backgroundColor: "#131929",
+                backgroundColor: "rgba(19, 25, 41, 0.75)",
                 padding: "2rem 1.5rem",
                 position: "relative",
                 overflow: "hidden",
@@ -142,15 +152,14 @@ export function Pillars() {
                 aria-hidden
                 style={{
                   position: "absolute",
-                  top: "50%",
-                  right: "-20px",
-                  transform: "translateY(-50%)",
-                  color: "rgba(244,239,228,0.03)",
+                  bottom: "-30px",
+                  right: "-30px",
+                  color: "rgba(168, 130, 44, 0.07)",
                   userSelect: "none",
                   pointerEvents: "none",
                 }}
               >
-                <p.icon size={120} strokeWidth={1} />
+                <p.icon size={140} strokeWidth={1} />
               </div>
 
               <div

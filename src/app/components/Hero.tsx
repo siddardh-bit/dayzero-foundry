@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { GuillocheBackground } from "./GuillocheBackground";
 
@@ -42,6 +42,7 @@ export function Hero({ draftRef }: HeroProps) {
 
   return (
     <section
+      id="hero"
       ref={heroRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -83,7 +84,7 @@ export function Hero({ draftRef }: HeroProps) {
         style={{
           maxWidth: "1280px",
           margin: "0 auto",
-          padding: "5rem 2rem",
+          padding: "4.5rem 2rem 4.5rem",
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
           gap: "4rem",
@@ -101,17 +102,21 @@ export function Hero({ draftRef }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
             style={{
+              display: "inline-flex",
+              alignItems: "center",
               fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.65rem",
-              fontWeight: 400,
+              fontSize: "0.8rem",
+              fontWeight: 500,
               letterSpacing: "0.3em",
               textTransform: "uppercase",
               color: "#A8822C",
-              marginBottom: "1.75rem",
+              marginBottom: "1.5rem",
             }}
             className="hero-kicker"
           >
+            <span style={{ opacity: 0.7, marginRight: "0.5rem" }}>✤</span>
             DayZeroFoundry · A Veixon Institution
+            <span style={{ opacity: 0.7, marginLeft: "0.5rem" }}>✤</span>
           </motion.div>
 
           <motion.h1
@@ -154,7 +159,7 @@ export function Hero({ draftRef }: HeroProps) {
             }}
             className="hero-copy"
           >
-            A working MVP built completely <strong style={{ color: "#C9A24A", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>at zero cost</strong>, under a signed confidentiality agreement, verified and certified by industry veterans before it ships.
+             A working MVP built completely <strong style={{ color: "#C9A24A", fontWeight: 700, fontStyle: "italic", textDecoration: "underline", textDecorationColor: "rgba(201,162,74,0.4)", textUnderlineOffset: "4px" }}>at zero cost</strong>, certified by industry veterans and shipped under NDA.
           </motion.p>
 
           {/* Trust strip */}
@@ -167,16 +172,16 @@ export function Hero({ draftRef }: HeroProps) {
               flexWrap: "wrap",
               gap: "0",
               marginBottom: "1rem",
-              borderTop: "1px solid rgba(168,130,44,0.3)",
-              borderBottom: "1px solid rgba(168,130,44,0.3)",
+              borderTop: "1px dashed rgba(168,130,44,0.35)",
+              borderBottom: "1px dashed rgba(168,130,44,0.35)",
               padding: "0.75rem 0",
             }}
             className="trust-strip"
           >
             {[
               ["Your MVP cost", "Zero Cost"],
-              ["Idea stays", "Yours"],
-              ["Built by", "Your team"],
+              ["Built by", "Veixon Team"],
+              ["Trusted & Checked by", "Industry Veterans"],
             ].map(([label, value], i) => (
               <div
                 key={label}
@@ -191,11 +196,11 @@ export function Hero({ draftRef }: HeroProps) {
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.6rem",
-                    fontWeight: 400,
-                    letterSpacing: "0.2em",
+                    fontSize: "0.55rem",
+                    fontWeight: 500,
+                    letterSpacing: "0.22em",
                     textTransform: "uppercase",
-                    color: "rgba(244,239,228,0.45)",
+                    color: "rgba(244,239,228,0.65)",
                     marginBottom: "0.2rem",
                   }}
                 >
@@ -205,8 +210,9 @@ export function Hero({ draftRef }: HeroProps) {
                   style={{
                     fontFamily: "'Playfair Display', serif",
                     fontSize: "1rem",
-                    fontWeight: 500,
+                    fontWeight: 600,
                     color: "#C9A24A",
+                    letterSpacing: "0.02em",
                   }}
                 >
                   {value}
@@ -215,113 +221,39 @@ export function Hero({ draftRef }: HeroProps) {
             ))}
           </motion.div>
 
-          <motion.div
-            initial={prefersReduced ? {} : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut", delay: 0.7 }}
-            style={{
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.78rem",
-              fontWeight: 300,
-              lineHeight: 1.5,
-              color: "rgba(244,239,228,0.6)",
-              marginBottom: "2.25rem",
-              letterSpacing: "0.02em",
-            }}
-            className="hero-note"
-          >
-            * We also sell development hours and engineering sprints to scale your product beyond the initial MVP.
-          </motion.div>
 
-          <motion.div
-            initial={prefersReduced ? {} : { opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut", delay: 0.8 }}
-            style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}
-            className="hero-actions"
-          >
-            <button
-              onClick={scrollToDraft}
-              style={{
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: "0.72rem",
-                fontWeight: 500,
-                letterSpacing: "0.2em",
-                textTransform: "uppercase",
-                padding: "0.9rem 2rem",
-                background: "#A8822C",
-                color: "#F4EFE4",
-                border: "1px solid #A8822C",
-                cursor: "pointer",
-                transition: "background 0.2s, transform 0.1s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "#C9A24A")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = "#A8822C")}
-              onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
-              onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
-            >
-              Draft Your Idea
-            </button>
-            <button
-              onClick={() =>
-                document.getElementById("sealed")?.scrollIntoView({ behavior: "smooth" })
-              }
-              style={{
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: "0.72rem",
-                fontWeight: 400,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                padding: "0.9rem 1.75rem",
-                background: "transparent",
-                color: "rgba(244,239,228,0.65)",
-                border: "1px solid rgba(244,239,228,0.25)",
-                cursor: "pointer",
-                transition: "color 0.2s, border-color 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#F4EFE4";
-                e.currentTarget.style.borderColor = "rgba(244,239,228,0.5)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "rgba(244,239,228,0.65)";
-                e.currentTarget.style.borderColor = "rgba(244,239,228,0.25)";
-              }}
-            >
-              Our Commitment
-            </button>
-          </motion.div>
         </div>
 
-        {/* Right — 3D Check */}
-        <motion.div
-          initial={prefersReduced ? {} : { opacity: 0, scale: 0.95, rotateY: -15, y: 40 }}
-          animate={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, rotateY: 0, y: [0, -6, 0] }}
-          transition={
-            prefersReduced
-              ? { duration: 0.7 }
-              : {
-                  opacity: { duration: 0.9, ease: "easeOut", delay: 0.3 },
-                  scale: { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.3 },
-                  rotateY: { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.3 },
-                  y: {
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                    duration: 4.5,
-                    ease: "easeInOut",
-                    delay: 1.4,
-                  },
-                }
-          }
-          style={{ display: "flex", justifyContent: "center", perspective: "1200px" }}
-        >
+        {/* Right — 3D Check & Actions */}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", maxWidth: "480px", margin: "0 auto" }}>
+          <motion.div
+            initial={prefersReduced ? {} : { opacity: 0, scale: 0.95, rotateY: -15, y: 40 }}
+            animate={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 1, scale: 1, rotateY: 0, y: [0, -6, 0] }}
+            transition={
+              prefersReduced
+                ? { duration: 0.7 }
+                : {
+                    opacity: { duration: 0.9, ease: "easeOut", delay: 0.3 },
+                    scale: { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.3 },
+                    rotateY: { duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.3 },
+                    y: {
+                      repeat: Infinity,
+                      repeatType: "reverse",
+                      duration: 4.5,
+                      ease: "easeInOut",
+                      delay: 1.4,
+                    },
+                  }
+            }
+            style={{ display: "flex", justifyContent: "center", perspective: "1200px", width: "100%" }}
+          >
           <div
             className="check-card"
             style={{
               width: "100%",
               maxWidth: "480px",
               background: "#F0EBE0",
-              border: "1px solid rgba(168,130,44,0.5)",
+              border: "4px double #A8822C",
               position: "relative",
               overflow: "hidden",
               transform: prefersReduced
@@ -361,25 +293,46 @@ export function Hero({ draftRef }: HeroProps) {
                 <div>
                   <div
                     style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontSize: "0.85rem",
-                      fontWeight: 600,
+                      display: "inline-flex",
+                      alignItems: "baseline",
+                      gap: "0.15rem",
                       color: "#131929",
                     }}
                   >
-                    DayZero<span style={{ color: "#A8822C" }}>Foundry</span>
+                    <span
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        fontSize: "1.4rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      DayZero
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        fontSize: "0.85rem",
+                        fontWeight: 600,
+                        fontStyle: "italic",
+                        color: "#A8822C",
+                      }}
+                    >
+                      Foundry
+                    </span>
                   </div>
                   <div
                     style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: "0.52rem",
-                      fontWeight: 400,
-                      letterSpacing: "0.2em",
+                      fontSize: "0.65rem",
+                      letterSpacing: "0.15em",
                       textTransform: "uppercase",
+                      fontWeight: 500,
                       color: "#6A6355",
+                      marginTop: "0.2rem",
+                      lineHeight: 1,
                     }}
                   >
-                    A Veixon Institution
+                    a Veixon Institution
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -552,6 +505,66 @@ export function Hero({ draftRef }: HeroProps) {
             <PerforatedEdge />
           </div>
         </motion.div>
+
+        <motion.div
+          initial={prefersReduced ? {} : { opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut", delay: 0.8 }}
+          style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center", width: "100%", marginTop: "2rem" }}
+          className="hero-actions"
+        >
+          <button
+            onClick={scrollToDraft}
+            style={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: "0.72rem",
+              fontWeight: 500,
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              padding: "0.9rem 2rem",
+              background: "#A8822C",
+              color: "#F4EFE4",
+              border: "1px solid #A8822C",
+              cursor: "pointer",
+              transition: "background 0.2s, transform 0.1s",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "#C9A24A")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "#A8822C")}
+            onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
+            onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+          >
+            Draft Your Idea
+          </button>
+          <button
+            onClick={() =>
+              document.getElementById("sealed")?.scrollIntoView({ behavior: "smooth" })
+            }
+            style={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: "0.72rem",
+              fontWeight: 400,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              padding: "0.9rem 1.75rem",
+              background: "transparent",
+              color: "#C9A24A",
+              border: "1px solid rgba(201,162,74,0.4)",
+              cursor: "pointer",
+              transition: "color 0.2s, border-color 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = "#F4EFE4";
+              e.currentTarget.style.borderColor = "#C9A24A";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = "#C9A24A";
+              e.currentTarget.style.borderColor = "rgba(201,162,74,0.4)";
+            }}
+          >
+            Our Commitment
+          </button>
+        </motion.div>
+      </div>
       </div>
 
       <style>{`
@@ -587,18 +600,21 @@ export function Hero({ draftRef }: HeroProps) {
             max-width: 680px !important;
           }
           .hero-grid > div:last-child {
-            display: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            width: 100% !important;
           }
         }
 
         @media (max-width: 640px) {
           .hero-grid {
-            padding: 4rem 1rem 3.5rem !important;
+            padding: 2rem 1rem 3.5rem !important;
           }
           .hero-kicker {
-            letter-spacing: 0.2em !important;
-            line-height: 1.7 !important;
-            margin-bottom: 1.25rem !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1.2 !important;
+            margin-bottom: 1rem !important;
           }
           .hero-title {
             font-size: clamp(2.1rem, 10vw, 3.1rem) !important;
@@ -644,8 +660,8 @@ export function Hero({ draftRef }: HeroProps) {
   );
 }
 
-function CertifiedStamp({ small = false }: { small?: boolean }) {
-  const size = small ? 64 : 90;
+const CertifiedStamp = React.memo(function CertifiedStamp({ small = false }: { small?: boolean }) {
+  const size = small ? 80 : 105;
   return (
     <svg
       width={size}
@@ -677,9 +693,9 @@ function CertifiedStamp({ small = false }: { small?: boolean }) {
       </text>
     </svg>
   );
-}
+});
 
-function PerforatedEdge() {
+const PerforatedEdge = React.memo(function PerforatedEdge() {
   const count = 22;
   return (
     <div
@@ -713,6 +729,6 @@ function PerforatedEdge() {
       ))}
     </div>
   );
-}
+});
 
 export { CertifiedStamp, PerforatedEdge };

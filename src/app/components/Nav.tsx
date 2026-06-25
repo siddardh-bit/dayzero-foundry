@@ -6,15 +6,55 @@ interface NavProps {
 
 export function Nav({ onDraftClick }: NavProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 60);
+    const handler = () => {
+      const sy = window.scrollY;
+      setScrolled(sy > 20);
+      setPastHero(sy > window.innerHeight - 68);
+
+      const sections = ["hero", "draft", "sealed", "certified", "pillars", "how", "team", "contact"];
+      let active = "hero";
+      const scrollThreshold = sy + 70; // middle of navbar height
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const height = el.offsetHeight;
+          if (scrollThreshold >= top && scrollThreshold < top + height) {
+            active = id;
+            break;
+          }
+        }
+      }
+      setActiveSection(active);
+    };
     window.addEventListener("scroll", handler, { passive: true });
+    handler(); // Run once initially
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
-  const textColor = scrolled ? "#131929" : "#F4EFE4";
-  const mutedColor = scrolled ? "#6A6355" : "rgba(244,239,228,0.55)";
+  const darkSections = ["hero", "sealed", "pillars", "team"];
+  const isDarkNav = darkSections.includes(activeSection);
+  const textColor = isDarkNav ? "#F4EFE4" : "#131929";
+  const mutedColor = isDarkNav ? "rgba(244,239,228,0.65)" : "#6A6355";
+
+  let headerBg = "transparent";
+  let borderBottom = "1px solid transparent";
+  let backdropFilter = "none";
+
+  if (scrolled) {
+    backdropFilter = "blur(12px)";
+    if (isDarkNav) {
+      headerBg = "rgba(19, 25, 41, 0.85)";
+      borderBottom = "1px solid rgba(244, 239, 228, 0.08)";
+    } else {
+      headerBg = "rgba(244, 239, 228, 0.85)";
+      borderBottom = "1px solid rgba(19, 25, 41, 0.12)";
+    }
+  }
 
   return (
     <header
@@ -24,9 +64,11 @@ export function Nav({ onDraftClick }: NavProps) {
         left: 0,
         right: 0,
         zIndex: 50,
-        transition: "background 0.5s, border-color 0.5s, backdrop-filter 0.5s",
-        background: scrolled ? "#F4EFE4" : "transparent",
-        borderBottom: scrolled ? "1px solid rgba(19,25,41,0.12)" : "1px solid transparent",
+        transition: "background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease",
+        background: headerBg,
+        backdropFilter: backdropFilter,
+        WebkitBackdropFilter: backdropFilter,
+        borderBottom: borderBottom,
       }}
     >
       <div
@@ -49,7 +91,7 @@ export function Nav({ onDraftClick }: NavProps) {
           <span
             style={{
               fontFamily: "'Playfair Display', Georgia, serif",
-              fontSize: "1.25rem",
+              fontSize: "1.55rem",
               fontWeight: 600,
               color: textColor,
               letterSpacing: "0.01em",
